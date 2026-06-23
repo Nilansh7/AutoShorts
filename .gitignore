@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+node_modules/
+service_account.json
+oauth_credentials.json
+tokens.txt
+last_report.json
