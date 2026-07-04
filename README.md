@@ -1,4 +1,4 @@
-# 🎬 YouTube Shorts Automation Bot
+#  YouTube Shorts Automation Bot
 
 <div align="center">
 
@@ -14,23 +14,23 @@
 
 ---
 
-## 🚀 What This Does
+##  What This Does
 
 Manually uploading YouTube Shorts every day is repetitive and time-consuming. This bot eliminates that entirely.
 
 Every morning at **8:30 AM IST**, GitHub Actions wakes up and:
 
-1. 📂 **Scans Google Drive** for copyright-free video files not yet uploaded
-2. 🤖 **Asks an AI (Groq / Llama 3.3 70B)** to write a punchy English title, engaging description, and relevant tags for each video
-3. 📤 **Uploads 5 Shorts to YouTube** automatically as public videos
-4. 📊 **Updates a Google Sheet** with the upload status, YouTube link, and date for every video
-5. 💾 **Saves a daily report** (`last_report.json`) with what succeeded and what failed
+1.  **Scans Google Drive** for copyright-free video files not yet uploaded
+2.  **Asks an AI (Groq / Llama 3.3 70B)** to write a punchy English title, engaging description, and relevant tags for each video
+3.  **Uploads 5 Shorts to YouTube** automatically as public videos
+4.  **Updates a Google Sheet** with the upload status, YouTube link, and date for every video
+5.  **Saves a daily report** (`last_report.json`) with what succeeded and what failed
 
 All of this runs on GitHub's servers. Your laptop doesn't need to be on.
 
 ---
 
-## ✨ Features
+##  Features
 
 - ✅ **Zero manual effort** — set it up once, runs every day automatically
 - ✅ **AI-generated metadata** — varied, punchy titles; no repetitive copy-paste titles
@@ -42,7 +42,7 @@ All of this runs on GitHub's servers. Your laptop doesn't need to be on.
 
 ---
 
-## 🔄 How It Works
+##  How It Works
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -77,19 +77,19 @@ All of this runs on GitHub's servers. Your laptop doesn't need to be on.
 
 ---
 
-## 🛠 Tech Stack
+##  Tech Stack
 
 <div align="center">
 
 | Layer | Tool | Purpose |
 |---|---|---|
-| ☁️ Storage | Google Drive API | Source of copyright-free video files |
-| 🤖 AI | Groq API (Llama 3.3 70B) | Title, description & tag generation |
-| 📺 Upload | YouTube Data API v3 | Publish videos as public Shorts |
-| 📊 Tracking | Google Sheets API | Upload history & daily dashboard |
-| ⏰ Scheduler | GitHub Actions (cron) | Daily automated runs |
-| 🔐 Auth | OAuth 2.0 + Service Account | Secure access without hardcoding credentials |
-| 🟢 Runtime | Node.js | Core automation script |
+|  Storage | Google Drive API | Source of copyright-free video files |
+|  AI | Groq API (Llama 3.3 70B) | Title, description & tag generation |
+|  Upload | YouTube Data API v3 | Publish videos as public Shorts |
+|  Tracking | Google Sheets API | Upload history & daily dashboard |
+|  Scheduler | GitHub Actions (cron) | Daily automated runs |
+|  Auth | OAuth 2.0 + Service Account | Secure access without hardcoding credentials |
+|  Runtime | Node.js | Core automation script |
 
 </div>
 
@@ -241,7 +241,7 @@ Failed: 0
 
 ---
 
-## 📊 Daily Report & Dashboard
+##  Daily Report & Dashboard
 
 Every run produces a `last_report.json` artifact downloadable from the Actions tab:
 
@@ -259,7 +259,7 @@ Your **Google Sheet** doubles as a live dashboard — every row shows the filena
 
 ---
 
-## 🔐 Security
+##  Security
 
 - All API keys and tokens are stored as **GitHub Actions Secrets** — never in code
 - The service account has **read-only** access to Google Drive
@@ -268,7 +268,7 @@ Your **Google Sheet** doubles as a live dashboard — every row shows the filena
 
 ---
 
-## 📈 API Quota Usage
+##  API Quota Usage
 
 | API | Daily Limit | This Bot Uses | Remaining |
 |---|---|---|---|
@@ -279,7 +279,7 @@ Your **Google Sheet** doubles as a live dashboard — every row shows the filena
 
 ---
 
-## 🗺 Roadmap
+##  Roadmap
 
 - [ ] Telegram bot notification after each daily run
 - [ ] Support for multiple Drive folders in one run
@@ -298,7 +298,7 @@ Your **Google Sheet** doubles as a live dashboard — every row shows the filena
 
 ---
 
-## 📄 License
+##  License
 
 This project is open source and available under the [MIT License](LICENSE).
 
