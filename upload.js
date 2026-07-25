@@ -102,45 +102,47 @@ const TITLE_FORMATS = [
 async function generateMetadata(filename, genre) {
   const topic = HEALTH_TOPICS[Math.floor(Math.random() * HEALTH_TOPICS.length)];
   const format = TITLE_FORMATS[Math.floor(Math.random() * TITLE_FORMATS.length)];
-  const useHindi = false;
+  const useHindi = Math.random() > 0.5;
+
+  // Build a concrete title example based on format so model understands exactly what's expected
+  const formatExamples = {
+    question: `"Can Kapalbhati Really Burn Belly Fat?"`,
+    bold_claim: `"Ashwagandha Fixes Stress in Just 2 Weeks"`,
+    how_to: `"How to Fix Vitamin D Deficiency in 30 Days"`,
+    warning: `"Stop Eating This — It's Destroying Your Gut"`,
+    number: `"5 Signs Your Body Needs More Magnesium"`,
+    secret: `"The Real Reason You Feel Tired Every Morning"`,
+  };
+  const example = formatExamples[format] || formatExamples.bold_claim;
 
   const prompt = `You are a viral YouTube Shorts content writer for Indian health and wellness audiences.
 
-Video details:
-- Topic: "${topic}"
-- Title format: "${format}"
-- Title language: ${useHindi ? 'HINDI (Devanagari script)' : 'ENGLISH'}
+Your task: Write YouTube metadata for a short health video.
 
-TITLE RULES:
-- Follow the "${format}" format strictly:
-  * question → ask a surprising, curiosity-driven question about the topic
-  * bold_claim → make a confident, specific health claim
-  * how_to → give a specific actionable promise with a timeframe
-  * warning → warn about a common mistake or dangerous myth
-  * number → use a specific number (3, 5, 7) with a clear benefit
-  * secret → reveal something surprising or lesser-known about the topic
-- ${useHindi ? 'Write in Hindi using Devanagari script only' : 'Write in English only'}
-- 40-70 characters maximum
-- NEVER use vague phrases like "Stay Healthy", "Good Health Tips", "Health is Wealth"
-- Be SPECIFIC — name the actual thing: "Vitamin D", "Kapalbhati", "Ashwagandha", "Intermittent Fasting"
+Topic: "${topic}"
+Title style example (DO NOT copy, just match this energy and structure): ${example}
+
+TITLE RULES — READ CAREFULLY:
+- Write a complete, natural English sentence as the title
+- 40-70 characters — must be a FULL sentence, never just a word or number
+- Do NOT include the style name (e.g. never write "how_to" or "question" in the title)
+- Do NOT use markdown (no **bold**, no *italic*, no bullet points)
+- Do NOT start with a number alone — always pair it with words (e.g. "5 Signs Your..." not just "5")
+- Be specific to the topic — mention the actual thing by name
+- NEVER use vague phrases like "Stay Healthy", "Good Health Tips", "Be Fit"
 
 DESCRIPTION RULES:
-- Always write in English regardless of title language
-- Exactly 3 sentences:
-  1. Hook — a surprising fact or bold statement about the topic
-  2. Key benefit or insight — the main takeaway
-  3. Call to action — "Follow for daily health tips" or "Save this for later"
-- After the 3 sentences, add one blank line then exactly 6-7 hashtags
-- Required hashtags: #shorts #health #healthtips
-- Add 3-4 specific hashtags relevant to the topic from: #yoga #diet #nutrition #ayurveda #fitness #wellness #weightloss #immunity #indianhealth #guthealth #vitamins #meditation
+- Write in English only
+- Exactly 3 sentences: (1) surprising fact or hook, (2) key benefit or insight, (3) call to action like "Follow for daily health tips"
+- After the 3 sentences, skip one line then add exactly 6-7 hashtags
+- Always include: #shorts #health #healthtips
+- Add 3-4 specific ones from: #yoga #diet #nutrition #ayurveda #fitness #wellness #weightloss #immunity #indianhealth #guthealth #vitamins #meditation
 
 TAGS RULES:
-- 10-12 tags total
-- Mix broad (health, fitness, yoga) and specific (vitamin d deficiency, kapalbhati benefits)
+- 10-12 tags, mix broad and specific, no duplicates
 - Include some Hindi transliterated terms where relevant (swasthya, ayurveda, yoga, pranayama)
-- No duplicates
 
-Respond with ONLY valid JSON. No markdown, no backticks, no explanation:
+Respond with ONLY valid JSON. No markdown, no backticks, no explanation before or after:
 {"title": "...", "description": "...", "tags": ["tag1", "tag2", "..."]}`;
 
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
