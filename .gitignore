@@ -4,5 +4,7 @@
 node_modules/
 service_account.json
 oauth_credentials.json
+client_secret*.json
 tokens.txt
 last_report.json
+run.log

@@ -1,54 +1,46 @@
+// Run once on your own computer: node get_token.js
+require('dotenv').config({ quiet: true });
 const fs = require('fs');
 const http = require('http');
-const url = require('url');
+const crypto = require('crypto');
 const { google } = require('googleapis');
 
-// Load your OAuth client credentials
-const credentials = JSON.parse(fs.readFileSync('oauth_credentials.json', 'utf8'));
-const { client_secret, client_id, redirect_uris } = credentials.installed;
+let id = process.env.GOOGLE_CLIENT_ID;
+let secret = process.env.GOOGLE_CLIENT_SECRET;
+if (!id || !secret) {
+  const file = JSON.parse(fs.readFileSync('oauth_credentials.json', 'utf8'));
+  ({ client_id: id, client_secret: secret } = file.installed || file.web);
+}
 
-// We use a local redirect so we can capture the code automatically
-const REDIRECT_URI = 'http://localhost:3000/oauth2callback';
-
-const oAuth2Client = new google.auth.OAuth2(client_id, client_secret, REDIRECT_URI);
-
-// Scopes needed: upload videos + manage them
-const SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube'];
-
-const authUrl = oAuth2Client.generateAuthUrl({
-  access_type: 'offline', // IMPORTANT: this is what gives us a refresh token
-  prompt: 'consent',      // forces Google to always send a refresh token
-  scope: SCOPES,
+const REDIRECT = 'http://localhost:3000/oauth2callback';
+const client = new google.auth.OAuth2(id, secret, REDIRECT);
+const state = crypto.randomBytes(16).toString('hex');
+const url = client.generateAuthUrl({
+  access_type: 'offline',
+  prompt: 'consent select_account',
+  state,
+  scope: [
+    'https://www.googleapis.com/auth/drive.readonly',
+    'https://www.googleapis.com/auth/spreadsheets',
+    'https://www.googleapis.com/auth/youtube.upload',
+  ],
 });
 
-console.log('\nOpening browser for Google login...\n');
-console.log('If it does not open automatically, paste this URL into your browser:\n');
-console.log(authUrl + '\n');
-
-// Start a temporary local server to catch the redirect
-const server = http
-  .createServer(async (req, res) => {
-    if (req.url.indexOf('/oauth2callback') > -1) {
-      const qs = new url.URL(req.url, REDIRECT_URI).searchParams;
-      const code = qs.get('code');
-
-      res.end('Login successful! You can close this tab and go back to your terminal.');
-      server.close();
-
-      try {
-        const { tokens } = await oAuth2Client.getToken(code);
-        console.log('\n=================================');
-        console.log('SUCCESS! Here are your tokens:\n');
-        console.log('Refresh Token:', tokens.refresh_token);
-        console.log('Access Token:', tokens.access_token);
-        console.log('=================================\n');
-        console.log('IMPORTANT: Copy the Refresh Token above and save it somewhere safe.');
-        console.log('This is what we will use in GitHub Secrets later.\n');
-      } catch (err) {
-        console.error('Error retrieving access token', err);
-      }
-    }
-  })
-  .listen(3000, () => {
-    console.log('Waiting for you to log in via the URL above...\n');
-  });
+const server = http.createServer(async (req, res) => {
+  const query = new URL(req.url, REDIRECT).searchParams;
+  if (!req.url.startsWith('/oauth2callback') || query.get('state') !== state) {
+    res.statusCode = 404;
+    return res.end();
+  }
+  res.end('Done. Go back to the terminal.');
+  server.close();
+  try {
+    if (query.get('error')) throw new Error(query.get('error'));
+    const { tokens } = await client.getToken(query.get('code'));
+    console.log('\nRefresh token (keep it secret):\n' + tokens.refresh_token);
+  } catch (err) {
+    console.error('Login failed:', err.message);
+    process.exitCode = 1;
+  }
+});
+server.listen(3000, '127.0.0.1', () => console.log('Open this URL in a browser on THIS computer:\n\n' + url));
